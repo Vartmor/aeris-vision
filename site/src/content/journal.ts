@@ -25,7 +25,7 @@ export const journal: Entry[] = [
     number: 8,
     slug: 'afet-oncesi-goruntu',
     title: 'Afet öncesi görüntüyü de kullanarak eğittim',
-    intro: '7–8 Aralık deneyinde afet öncesi görüntünün hasar sınıflandırmasına katkısını ölçtüm. İki eğitim tekrarında da harmonik F1 artmadı.',
+    intro: 'Afet öncesi görüntünün hasar sınıflandırmasına katkısını ölçtüm. İki eğitim tekrarında da harmonik F1 artmadı.',
     sections: [
       {
         title: 'İki koşuyu nasıl eşitledim?',
@@ -66,7 +66,7 @@ export const journal: Entry[] = [
     number: 7,
     slug: 'hiz-ve-goruntu-kalitesi',
     title: 'Modelin hızını ve görüntüye duyarlılığını ölçtüm',
-    intro: '6 Aralık çalışmasında dondurduğum modeli CPU ve GPU’da çalıştırdım. Sonra 64 doğrulama görüntüsünde bulanıklık, JPEG sıkıştırması ve kaydırma denedim.',
+    intro: 'Dondurduğum modeli CPU ve GPU’da çalıştırdım. Sonra 64 doğrulama görüntüsünde bulanıklık, JPEG sıkıştırması ve kaydırma denedim.',
     sections: [
       {
         title: 'Bir görüntü çifti ne kadar sürdü?',
