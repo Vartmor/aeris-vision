@@ -21,7 +21,7 @@ const { entry, newer, older } = Astro.props;
       <p>{entry.intro}</p>
     </header>
     <div class="prose">
-      {entry.sections.map(({ title, paragraphs, figure, code }) => (
+      {entry.sections.map(({ title, paragraphs, figure, code, links }) => (
         <section>
           <h2>{title}</h2>
           {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
@@ -33,10 +33,11 @@ const { entry, newer, older } = Astro.props;
                    loading="lazy" decoding="async" />
               <figcaption>
                 {figure.caption}
-                <a href={href(`media/gunluk/${figure.file}`)}>Grafiği büyüt</a>
+                <a href={href(`media/gunluk/${figure.file}`)}>Görseli büyüt</a>
               </figcaption>
             </figure>
           )}
+          {links && <ul>{links.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>}
         </section>
       ))}
     </div>

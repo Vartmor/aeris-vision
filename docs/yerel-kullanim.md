@@ -98,6 +98,14 @@ Aynı piksel ızgarasına hizalanmış, eşit boyutta RGB görüntüler kullan. 
 
 `aeris calibrate` sadece ID kalibrasyon bölümünü kullanır. `aeris evaluate-final` kayıtlı eşikleri, checkpoint ve veri özeti doğrulandıktan sonra nihai ID ve OOD testlerine uygular. `aeris report-g4` kaydedilen puanlardan iki grafik ve yerel hata galerisi üretir. `infer --calibration outputs/g4/calibration/freeze.json` kalibre güveni ve manuel inceleme kararını JSON’a ekler. [G4 sonuçları ve komutlar](g4.md)
 
+## Performans ve ek deneyler
+
+`aeris benchmark` G4 modelinin gecikmesini ve GPU bellek kullanımını ölçer. `aeris evaluate-robustness` doğrulama görüntülerinde bulanıklık, JPEG sıkıştırması ve hizalama duyarlılığını ölçer. `aeris compare-temporal` aynı Siamese modelini iki girdi koşuluyla eğitir ve doğrulama sonuçlarını kaydeder. [Performans ve duyarlılık raporu](performans-ve-duyarlilik.md) · [E1 raporu](siamese-e1.md)
+
+## Yerel demo
+
+`aeris demo` ile hizalı iki RGB görüntü yükle, maske ve adayları incele, tahmin JSON’u, CSV ve PNG maskelerini bir ZIP dosyasında indir. Demo dondurulmuş eşik ve ağırlıklarla yerel çalışır. [Kurulum ve demo adımları](demo.md) · [Model kartı](model-card.md) · [Veri kartı](data-card.md)
+
 ## Geliştirme
 
 - `configs/` veri, eğitim ve değerlendirme için v1.1 başlangıç ayarlarını içerir.

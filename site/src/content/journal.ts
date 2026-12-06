@@ -10,6 +10,7 @@ type Section = {
   paragraphs: string[];
   figure?: Figure;
   code?: string;
+  links?: { label: string; url: string }[];
 };
 
 export type Entry = {
@@ -21,6 +22,52 @@ export type Entry = {
 };
 
 export const journal: Entry[] = [
+  {
+    number: 9,
+    slug: 'yerel-demo',
+    title: 'Hasar tahminlerini yerel demoda açtım',
+    intro: 'İki uydu görüntüsünü yükleyip bina maskelerini, modelin hasar tahminlerini ve incelemeye ayrılan adayları görebildiğim bir arayüz yaptım.',
+    sections: [
+      {
+        title: 'İki görüntüyle başladım',
+        paragraphs: [
+          'Arayüzü Streamlit’le kurdum. İlk kutuya afet öncesi, ikincisine afet sonrası görüntüyü yükledim. Kod, dosyaların RGB ve aynı boyutta olduğunu kontrol ediyor. İki görüntünün aynı alanı aynı piksel ızgarasında gösterdiğini ben doğruluyorum.',
+          'Komut satırında kullandığım iki modeli arayüze bağladım. Afet öncesi görüntüden bina adaylarını çıkardım. Bu adayların afet sonrası kırpımlarını dört hasar sınıfında puanladım. Görüntüler ve çıkarım yerel bilgisayarda kaldı.',
+        ],
+        figure: {
+          file: '09-yerel-demo.png',
+          alt: 'Yerel demo ekranında afet öncesi ve sonrası için iki dosya alanı, hizalama onayı ve inceleme düğmesi.',
+          caption: 'Görüntü yüklemeden önce yerel demo böyle görünüyor.',
+          size: { width: 1350, height: 747 },
+        },
+      },
+      {
+        title: 'Hangi adaylar incelemeye ayrıldı?',
+        paragraphs: [
+          'Güven puanı sabitlediğim 0,469238 eşiğinin altına düşen adaylara maskede beyaz kutu çizdim. Bina tablosundan bir adayı seçince afet sonrası kırpımını, dört sınıfın puanını ve inceleme durumunu görebiliyorum.',
+          'Hurricane Florence’dan bir görüntü çiftini arayüzde denedim. Model 97 bina adayı üretti ve 12’sini incelemeye ayırdı. Aynı çifti komut satırında da çalıştırıp arayüzün indirdiği JSON ve iki maskeyle karşılaştırdım. CSV’yi aday tablosunu açabilmek için ekledim.',
+        ],
+        figure: {
+          file: '09-inceleme-sayimi.png',
+          alt: 'Tahmin edilen sınıflarda hasarsız 78 adayın 4’ü, hafif hasarlı 2 adayın 2’si, ağır hasarlı 4 adayın 3’ü ve yıkılmış 13 adayın 3’ü incelemeye ayrıldı.',
+          caption: 'Tek görüntü çiftinden çıkan 97 adayın tahmin edilen sınıfı ve inceleme durumu.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Sonuçları nasıl belgeledim?',
+        paragraphs: [
+          'Model kartına eğitim ayarlarını, sabit eşiği ve kasırga testlerindeki sonuçları yazdım. Veri kartında kullandığım xBD paketini ve sahneleri nasıl böldüğümü anlattım.',
+          'Modelin bulamadığı binalar tabloda görünmüyor. Eşik üstünde kalması da bir tahminin doğru olduğunu garanti etmiyor. Bu yüzden arayüzü görünür hasar tahminlerini incelemek için kullanıyorum.',
+        ],
+        links: [
+          { label: 'Yerel demo kurulumu', url: 'https://github.com/Vartmor/aeris-vision/blob/main/docs/demo.md' },
+          { label: 'Model kartı', url: 'https://github.com/Vartmor/aeris-vision/blob/main/docs/model-card.md' },
+          { label: 'Veri kartı', url: 'https://github.com/Vartmor/aeris-vision/blob/main/docs/data-card.md' },
+        ],
+      },
+    ],
+  },
   {
     number: 8,
     slug: 'afet-oncesi-goruntu',

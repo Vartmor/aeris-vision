@@ -6,10 +6,10 @@ import { href } from '../lib/url';
 const entries = journal.filter((entry) => entry.sections.some(({ figure }) => figure));
 ---
 
-<Base title="Galeri" description="Veri, eğitim ve test sonuçlarından hazırladığım grafikler.">
+<Base title="Galeri" description="Deney grafikleri ve yerel demo ekranı.">
   <section class="wrap journal-body gallery" aria-labelledby="gallery-title">
     <div class="gallery-heading">
-      <h1 id="gallery-title">Deney grafikleri</h1>
+      <h1 id="gallery-title">Deney görselleri</h1>
       <div class="gallery-filter" data-gallery-filter hidden>
         <label for="gallery-entry">Yazıya göre</label>
         <select id="gallery-entry">
@@ -18,7 +18,7 @@ const entries = journal.filter((entry) => entry.sections.some(({ figure }) => fi
         </select>
       </div>
     </div>
-    <p class="gallery-count" role="status" data-gallery-count>{journalFigures.length} grafik</p>
+    <p class="gallery-count" role="status" data-gallery-count>{journalFigures.length} görsel</p>
     <div class="gallery-grid">
       {journalFigures.map(({ entry, figure }) => {
         const image = href(`media/gunluk/${figure.file}`);
@@ -47,7 +47,7 @@ const entries = journal.filter((entry) => entry.sections.some(({ figure }) => fi
         for (const card of cards) {
           card.hidden = Boolean(select.value) && card.dataset.galleryEntry !== select.value;
         }
-        counter.textContent = `${cards.filter((card) => !card.hidden).length} grafik`;
+        counter.textContent = `${cards.filter((card) => !card.hidden).length} görsel`;
       };
       const requested = new URL(location.href).searchParams.get('yazi');
       select.value = Array.from(select.options).find((option) => option.value === requested)?.value ?? '';

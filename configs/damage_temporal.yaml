@@ -10,3 +10,15 @@ experiment:
   input_conditions:
     - [post_rgb, post_rgb]
     - [pre_rgb, post_rgb]
+
+training:
+  crop_size: 160
+  batch_size: 8
+  context_padding: 0.25
+  min_visible_side: 2
+  learning_rate: 0.0002
+  epochs: 5
+  max_crops_per_class: 3000
+  subset_seed: 2026
+  seeds: [2026, 2027]
+  amp: auto

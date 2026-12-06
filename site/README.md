@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Yeni yazıyı `src/content/journal.ts` dosyasının başına sıradaki yazı numarasıyla ekle. Yazılarda sıralamayı bu numarayla göster, takvim tarihi kullanma. Günlük ve filtrelenebilir galeri bu kayıttan üretilir. Yayımlanabilir grafikleri `public/media/gunluk/` klasörüne koyup ana README önizlemelerini `npm run readme:gallery` ile yenile.
+Yeni yazıyı `src/content/journal.ts` dosyasının başına sıradaki yazı numarasıyla ekle. Yazılarda sıralamayı bu numarayla göster, takvim tarihi kullanma. Günlük ve filtrelenebilir galeri bu kayıttan üretilir. Yayımlanabilir görselleri `public/media/gunluk/` klasörüne koyup ana README önizlemelerini `npm run readme:gallery` ile yenile.
 
 ## Yayın
 

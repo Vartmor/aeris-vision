@@ -13,7 +13,7 @@ from PIL import Image
 from aeris.calibration.frozen import FrozenCalibration, load_freeze
 from aeris.calibration.metrics import probabilities
 from aeris.data.labels import DAMAGE_CLASS_NAMES
-from aeris.infer.pipeline import Detection, load_pipeline
+from aeris.infer.pipeline import Detection, Prediction, load_pipeline
 
 
 def _building_record(detection: Detection, calibration: FrozenCalibration | None) -> dict:
@@ -34,24 +34,19 @@ def _building_record(detection: Detection, calibration: FrozenCalibration | None
     }
 
 
-def infer_pair(
-    pre: Path, post: Path, config: Path, output: Path, *,
-    device: str | None = None, sample_id: str | None = None, calibration_path: Path | None = None,
-) -> dict:
-    if output.exists() or output.is_symlink():
-        raise FileExistsError(f"Inference directory already exists: {output}")
-    if sample_id is None:
-        sample_id = pre.stem.removesuffix("_pre_disaster") or pre.stem
+def predict_pair(
+    pre: Image.Image, post: Image.Image, config: Path, *, sample_id: str,
+    device: str | None = None, calibration_path: Path | None = None,
+) -> tuple[Prediction, dict]:
     if not sample_id.strip():
         raise ValueError("Sample ID must not be empty")
     torch.set_num_threads(min(torch.get_num_threads(), 4))
     cv2.setNumThreads(1)
-    with Image.open(pre) as pre_image, Image.open(post) as post_image:
-        pipeline, identity = load_pipeline(config, device)
-        calibration = load_freeze(calibration_path) if calibration_path else None
-        if calibration:
-            calibration.check_model(identity, pipeline.settings)
-        prediction = pipeline.predict(pre_image, post_image)
+    pipeline, identity = load_pipeline(config, device)
+    calibration = load_freeze(calibration_path) if calibration_path else None
+    if calibration:
+        calibration.check_model(identity, pipeline.settings)
+    prediction = pipeline.predict(pre, post)
     height, width = prediction.damage.shape
     masks = {"localization": "localization.png", "damage": "damage.png"}
     result = {
@@ -74,6 +69,24 @@ def infer_pair(
             "freeze_sha256": calibration.sha256, "temperature": calibration.temperature,
             "candidate_threshold": calibration.candidate_threshold,
         }
+    return prediction, result
+
+
+def infer_pair(
+    pre: Path, post: Path, config: Path, output: Path, *,
+    device: str | None = None, sample_id: str | None = None, calibration_path: Path | None = None,
+) -> dict:
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(f"Inference directory already exists: {output}")
+    if sample_id is None:
+        sample_id = pre.stem.removesuffix("_pre_disaster") or pre.stem
+    if not sample_id.strip():
+        raise ValueError("Sample ID must not be empty")
+    with Image.open(pre) as pre_image, Image.open(post) as post_image:
+        prediction, result = predict_pair(
+            pre_image, post_image, config, sample_id=sample_id, device=device, calibration_path=calibration_path,
+        )
+    masks = result["masks"]
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent, prefix=".inference-") as temporary:
         stage = Path(temporary)

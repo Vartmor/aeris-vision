@@ -119,6 +119,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     report.add_argument("--output-dir", type=Path, required=True)
     report.set_defaults(handler=_report_g4)
 
+    benchmark = commands.add_parser("benchmark", help="Dondurulmuş modelin çıkarım gecikmesini ölç.")
+    benchmark.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
+    benchmark.add_argument("--data-config", type=Path, default=Path("configs/data.yaml"))
+    benchmark.add_argument("--freeze", type=Path, required=True)
+    benchmark.add_argument("--device", choices=("both", "cpu", "cuda"), default="both")
+    benchmark.add_argument("--output", type=Path, required=True)
+    benchmark.set_defaults(handler=_benchmark)
+
+    robustness = commands.add_parser("evaluate-robustness", help="Bulanıklık, JPEG ve kaydırma duyarlılığını ölç.")
+    robustness.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
+    robustness.add_argument("--data-config", type=Path, default=Path("configs/data.yaml"))
+    robustness.add_argument("--freeze", type=Path, required=True)
+    robustness.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    robustness.add_argument("--output-dir", type=Path, required=True)
+    robustness.set_defaults(handler=_evaluate_robustness)
+
+    temporal = commands.add_parser("compare-temporal", help="E1 Siamese post/post ve pre/post kıyasını çalıştır.")
+    temporal.add_argument("--config", type=Path, default=Path("configs/damage_temporal.yaml"))
+    temporal.add_argument("--data-config", type=Path, default=Path("configs/data.yaml"))
+    temporal.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    temporal.add_argument("--workers", type=int, default=2)
+    temporal.add_argument("--cache-dir", type=Path, default=Path("data/cache/temporal"))
+    temporal.add_argument("--output-dir", type=Path, required=True)
+    temporal.set_defaults(handler=_compare_temporal)
+
+    demo = commands.add_parser("demo", help="Yerel Streamlit demosunu aç.")
+    demo.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
+    demo.add_argument("--freeze", type=Path, default=Path("outputs/g4/calibration/freeze.json"))
+    demo.add_argument("--device", choices=("auto", "cuda", "cpu"), default="cpu")
+    demo.add_argument("--port", type=int, default=8501)
+    demo.set_defaults(handler=_demo)
+
     infer = commands.add_parser("infer", help="Etiketsiz görüntü çiftinden bina ve hasar tahmini üret.")
     infer.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
     infer.add_argument("--device", choices=("auto", "cuda", "cpu"))
@@ -442,3 +474,82 @@ def _report_g4(args: argparse.Namespace) -> int:
         return 2
     print(f"G4 raporu · {args.output_dir / 'index.html'}")
     return 0
+
+
+def _benchmark(args: argparse.Namespace) -> int:
+    try:
+        from aeris.runtime.benchmark import benchmark
+
+        devices = ("cuda", "cpu") if args.device == "both" else (args.device,)
+        benchmark(args.config, args.data_config, args.freeze, args.output, devices)
+    except ModuleNotFoundError as error:
+        if error.name not in {"torch", "torchvision"}:
+            raise
+        print("Gecikme ölçümü PyTorch gerektiriyor. Ortam kaydı — docs/environment.md", file=sys.stderr)
+        return 2
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"Gecikme ölçümü hatası — {error}", file=sys.stderr)
+        return 2
+    print(f"Gecikme ölçümü kaydedildi — {args.output}")
+    return 0
+
+
+def _evaluate_robustness(args: argparse.Namespace) -> int:
+    try:
+        from aeris.robustness.experiment import evaluate_robustness
+
+        evaluate_robustness(args.config, args.data_config, args.freeze, args.output_dir, args.device)
+    except ModuleNotFoundError as error:
+        if error.name not in {"torch", "torchvision"}:
+            raise
+        print("Duyarlılık deneyi PyTorch gerektiriyor. Ortam kaydı — docs/environment.md", file=sys.stderr)
+        return 2
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"Duyarlılık deneyi hatası — {error}", file=sys.stderr)
+        return 2
+    print(f"Duyarlılık sonuçları — {args.output_dir}")
+    return 0
+
+
+def _compare_temporal(args: argparse.Namespace) -> int:
+    try:
+        from aeris.train.temporal import compare_temporal
+
+        compare_temporal(args.config, args.data_config, args.output_dir, args.cache_dir, args.device, args.workers)
+    except ModuleNotFoundError as error:
+        if error.name not in {"torch", "torchvision"}:
+            raise
+        print("E1 eğitimi PyTorch gerektiriyor. Ortam kaydı — docs/environment.md", file=sys.stderr)
+        return 2
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"E1 deneyi hatası — {error}", file=sys.stderr)
+        return 2
+    print(f"E1 sonuçları — {args.output_dir}")
+    return 0
+
+
+def _demo(args: argparse.Namespace) -> int:
+    import subprocess
+    from importlib.util import find_spec
+
+    for module in ("streamlit", "torch", "torchvision"):
+        if find_spec(module) is None:
+            print(f"Demo için {module} gerekli. Kurulum — docs/demo.md", file=sys.stderr)
+            return 2
+    for path in (args.config, args.freeze):
+        if not path.is_file():
+            print(f"Demo dosyası bulunamadı — {path}. Kurulum — docs/demo.md", file=sys.stderr)
+            return 2
+    if not 1 <= args.port <= 65535:
+        print("Demo portu 1 ile 65535 arasında olmalı.", file=sys.stderr)
+        return 2
+    app = Path(__file__).with_name("demo") / "app.py"
+    try:
+        return subprocess.run([
+            sys.executable, "-m", "streamlit", "run", str(app),
+            "--server.address=127.0.0.1", "--server.headless=true", "--browser.gatherUsageStats=false",
+            "--server.maxUploadSize=20", f"--server.port={args.port}",
+            "--", str(args.config), str(args.freeze), args.device,
+        ], check=False).returncode
+    except KeyboardInterrupt:
+        return 130
