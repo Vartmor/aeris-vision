@@ -22,6 +22,87 @@ export type Entry = {
 
 export const journal: Entry[] = [
   {
+    number: 8,
+    slug: 'afet-oncesi-goruntu',
+    title: 'Afet öncesi görüntüyü de kullanarak eğittim',
+    intro: '7–8 Aralık deneyinde afet öncesi görüntünün hasar sınıflandırmasına katkısını ölçtüm. İki eğitim tekrarında da harmonik F1 artmadı.',
+    sections: [
+      {
+        title: 'İki koşuyu nasıl eşitledim?',
+        paragraphs: [
+          'Aynı ResNet18’i iki görüntüyü işlemek için kullandım. Bu mimariye Siamese deniyor. İlk koşuda afet sonrası bina kırpımını iki kez verdim (post/post). İkincisinde aynı koordinatların afet öncesi ve sonrası kırpımlarını verdim (pre/post). Sınıflandırma katmanı iki görüntünün özelliklerini ve aralarındaki farkı birlikte aldı.',
+          'Her sınıftan 3.000 bina seçtim. Aynı 12.000 kırpımı her koşuda beş tur kullandım. Karşılaştırmayı iki başlangıç tohumuyla tekrarladım ve her tohumda iki modeli aynı ağırlıklarla başlattım.',
+        ],
+      },
+      {
+        title: 'Harmonik F1 değişti mi?',
+        paragraphs: [
+          'Hurricane Florence’tan 5.508 etiketli bina kırpımıyla ölçtüm. Dört hasar sınıfının F1 değerlerini harmonik ortalamayla birleştirdim. Bir sınıfta F1 çok düşükse bu ortalama da düşüyor.',
+          'İlk tohumda en iyi skorlar post/post ile 0,07585, pre/post ile 0,07216 çıktı. İkinci tohumda 0,09766 ve 0,09764’ü ölçtüm. İkinci fark yaklaşık 0,00002. Bu değerler, her koşunun en iyi eğitim turunu seçtiğim aynı doğrulama sahnesine ait.',
+        ],
+        figure: {
+          file: '08-siamese-f1.png',
+          alt: 'Harmonik F1, 2026 tohumunda post/post 0,07585 ve pre/post 0,07216. 2027 tohumunda post/post 0,09766 ve pre/post 0,09764.',
+          caption: 'Her koşunun beş eğitim turu içindeki en yüksek doğrulama skoru.',
+          size: { width: 1247, height: 696 },
+        },
+      },
+      {
+        title: 'Ağır hasar sınıfında ne oldu?',
+        paragraphs: [
+          'Afet öncesi görüntüyü eklediğimde ağır hasar sınıfının F1’i ilk tohumda 0,2996’dan 0,2337’ye, ikincisinde 0,2653’ten 0,1564’e düştü. Hasarsız ve hafif hasarlı sınıfların F1’i ise iki tekrarda da yükseldi. Sınıf skorlarının aritmetik ortalaması bir tekrarda yükseldi, diğerinde düştü.',
+          'Bu deneyde tek bir doğrulama sahnesi ve sınıf başına 3.000 eğitim örneği kullandım. Sonuç, başka afetlerde veya farklı eğitim koşullarında afet öncesi görüntünün katkısını ölçmüyor.',
+        ],
+        figure: {
+          file: '08-agir-hasar-f1.png',
+          alt: 'Ağır hasar F1 değeri 2026’da post/post 0,2996 ve pre/post 0,2337. 2027’de post/post 0,2653 ve pre/post 0,1564.',
+          caption: '1.245 ağır hasar etiketli bina içeren doğrulama sahnesindeki sınıf skoru.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+    ],
+  },
+  {
+    number: 7,
+    slug: 'hiz-ve-goruntu-kalitesi',
+    title: 'Modelin hızını ve görüntüye duyarlılığını ölçtüm',
+    intro: '6 Aralık çalışmasında dondurduğum modeli CPU ve GPU’da çalıştırdım. Sonra 64 doğrulama görüntüsünde bulanıklık, JPEG sıkıştırması ve kaydırma denedim.',
+    sections: [
+      {
+        title: 'Bir görüntü çifti ne kadar sürdü?',
+        paragraphs: [
+          'Farklı bina yoğunluklarından dört adet 1.024 × 1.024 görüntü çifti seçtim. Modeli ve görüntüleri belleğe aldıktan sonra her cihazda 20 ısınma ve 200 ölçüm yaptım. Süreye bina maskesi, aday çıkarma, hasar sınıflandırması ve inceleme kararı dâhil.',
+          'Ryzen 7 6800H’de ortanca süre 1.001,9 ms, RTX 3050 Ti dizüstü GPU’sunda 79,6 ms oldu. Ölçümlerin yüzde 95’inin altında kaldığı süre CPU’da 2.475,8 ms, GPU’da 200,5 ms çıktı. PyTorch GPU’da en fazla 154 MiB bellek rezerve etti.',
+        ],
+        figure: {
+          file: '07-cpu-gpu-gecikmesi.png',
+          alt: 'GPU p50 79,6 ve p95 200,5 milisaniye. CPU p50 1.001,9 ve p95 2.475,8 milisaniye.',
+          caption: 'Her cihaz 200 kez aynı dört çifti sırayla işledi. GPU’da FP16 karma hassasiyet, CPU’da FP32 kullandım.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Bulanıklık ve sıkıştırma bina maskesini nasıl etkiledi?',
+        paragraphs: [
+          'Hurricane Florence doğrulama sahnesinden seçtiğim 64 örneğin iki görüntüsüne de üç düzeyde Gauss bulanıklığı ve üç düzeyde JPEG sıkıştırması uyguladım. Temiz görüntülerde lokalizasyon F1’i 0,8075’ti. Gauss yarıçapı 3 piksele çıktığında 0,0645’e, JPEG kalitesi 25’e indiğinde 0,7685’e düştü.',
+        ],
+        figure: {
+          file: '07-bulaniklik-ve-jpeg.png',
+          alt: 'Lokalizasyon F1 temiz görüntüde 0,8075, 3 piksel yarıçaplı Gauss bulanıklığında 0,0645 ve JPEG 25’te 0,7685.',
+          caption: 'Bütün koşullarda aynı 64 görüntüyü ve her kenardan 8 piksel çıkarılmış aynı alanı puanladım.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Görüntüler birbirine oturmazsa ne oldu?',
+        paragraphs: [
+          'Yalnızca afet sonrası görüntüyü sağa, sola, yukarı ve aşağı 2, 4 ve 8 piksel kaydırdım. Bina sınırları afet öncesi görüntüden geldiği için bu koşuda lokalizasyon skoru sabit kaldı. Hasar sınıflandırıcısı farklı pikselleri gördü. Üç kaydırmada harmonik piksel hasar F1’i sıfıra yaklaştı. Bir adayda afet sonrası görüntüyü 2 piksel sola kaydırınca tahmin hasarsızdan yıkılmışa döndü.',
+          'Temiz örneklerde hasar F1’i 0,0128’di ve alt kümede hafif hasarlı yalnızca 13 bina vardı. Bu yüzden küçük skor farklarını yorumlamak zor. Temiz koşul dâhil 19 koşunun tamamını aynı görüntülerde ölçtüm.',
+        ],
+      },
+    ],
+  },
+  {
     number: 6,
     slug: 'guven-esigi',
     title: 'Güven eşiğini iki kasırgada denedim',

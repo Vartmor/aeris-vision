@@ -7,7 +7,7 @@ Afet sonrası bina hasarını uydu görüntülerinden incelemek için geliştird
 
 [Proje günlüğü](https://vartmor.github.io/aeris-vision/) · [Galeri](https://vartmor.github.io/aeris-vision/galeri/) · [Deney raporu](docs/g4.md) · [Kurulum ve kullanım](docs/yerel-kullanim.md)
 
-## Son deney
+## Güven eşiği deneyi
 
 233 görüntülük kalibrasyon bölümünde iki güven eşiği seçtim. Dondurduğum eşikleri Hurricane Matthew’dan 223 görüntüde ve eğitimden tamamen ayırdığım Hurricane Michael’dan 343 görüntüde denedim. Kapsama, incelemeye ayırmadan kabul ettiğim tahminlerin oranı.
 
@@ -24,26 +24,26 @@ Sabit eşikler iki testte de yaklaşık %80 kapsama sağladı. Kabul edilen tahm
 <table>
 <tr>
 <td width="50%" valign="top">
-  <a href="site/public/media/gunluk/06-gercek-bina-sinirlari.png"><img src="site/public/media/gunluk/06-gercek-bina-sinirlari.png" alt="Gerçek bina sınırlarıyla sabit eşikte Matthew’da yüzde 79,3 kapsama ve yüzde 74,9 hata, Michael’da yüzde 82,9 kapsama ve yüzde 40,6 hata." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=6">6. Güven eşiğini iki kasırgada denedim</a>
-  <br>Her noktada kabul ettiğim bina oranı ve kabul edilenlerdeki hata görülüyor. İki işaret, testlerden önce seçtiğim aynı eşiği gösteriyor.
+  <a href="site/public/media/gunluk/08-siamese-f1.png"><img src="site/public/media/gunluk/08-siamese-f1.png" alt="Harmonik F1, 2026 tohumunda post/post 0,07585 ve pre/post 0,07216. 2027 tohumunda post/post 0,09766 ve pre/post 0,09764." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=8">8. Afet öncesi görüntüyü de kullanarak eğittim</a>
+  <br>Her koşunun beş eğitim turu içindeki en yüksek doğrulama skoru.
 </td>
 <td width="50%" valign="top">
-  <a href="site/public/media/gunluk/06-modelin-bina-adaylari.png"><img src="site/public/media/gunluk/06-modelin-bina-adaylari.png" alt="Modelin bulduğu adaylarda sabit eşikte Matthew’da yüzde 77,9 kapsama ve yüzde 87,4 hata, Michael’da yüzde 81,1 kapsama ve yüzde 64,8 hata." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=6">6. Güven eşiğini iki kasırgada denedim</a>
-  <br>Kapsama hesabına modelin ürettiği bütün adaylar girdi. İşaretler, adaylar için ayrı seçtiğim sabit eşiği gösteriyor.
+  <a href="site/public/media/gunluk/08-agir-hasar-f1.png"><img src="site/public/media/gunluk/08-agir-hasar-f1.png" alt="Ağır hasar F1 değeri 2026’da post/post 0,2996 ve pre/post 0,2337. 2027’de post/post 0,2653 ve pre/post 0,1564." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=8">8. Afet öncesi görüntüyü de kullanarak eğittim</a>
+  <br>1.245 ağır hasar etiketli bina içeren doğrulama sahnesindeki sınıf skoru.
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-  <a href="site/public/media/gunluk/05-cpu-tahminleri.png"><img src="site/public/media/gunluk/05-cpu-tahminleri.png" alt="CPU denemesinde 78 hasarsız, 2 hafif hasarlı, 4 ağır hasarlı ve 13 yıkılmış tahmini." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=5">5. Çıkarım komutunu temiz bir kurulumda denedim</a>
-  <br>Tek görüntü çiftinden gelen 97 adayın tahmin edilen sınıfları.
+  <a href="site/public/media/gunluk/07-cpu-gpu-gecikmesi.png"><img src="site/public/media/gunluk/07-cpu-gpu-gecikmesi.png" alt="GPU p50 79,6 ve p95 200,5 milisaniye. CPU p50 1.001,9 ve p95 2.475,8 milisaniye." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=7">7. Modelin hızını ve görüntüye duyarlılığını ölçtüm</a>
+  <br>Her cihaz 200 kez aynı dört çifti sırayla işledi. GPU’da FP16 karma hassasiyet, CPU’da FP32 kullandım.
 </td>
 <td width="50%" valign="top">
-  <a href="site/public/media/gunluk/05-hasar-f1.png"><img src="site/public/media/gunluk/05-hasar-f1.png" alt="0 ile 1 ölçeğinde harmonik hasar F1, modelin bulduğu sınırlarla 0,090 ve gerçek sınırlarla 0,118." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=5">5. Çıkarım komutunu temiz bir kurulumda denedim</a>
-  <br>Aynı 309 görüntü ve hedef maskelerle yaptığım iki ölçüm. Grafiğin ölçeği 0–1.
+  <a href="site/public/media/gunluk/07-bulaniklik-ve-jpeg.png"><img src="site/public/media/gunluk/07-bulaniklik-ve-jpeg.png" alt="Lokalizasyon F1 temiz görüntüde 0,8075, 3 piksel yarıçaplı Gauss bulanıklığında 0,0645 ve JPEG 25’te 0,7685." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=7">7. Modelin hızını ve görüntüye duyarlılığını ölçtüm</a>
+  <br>Bütün koşullarda aynı 64 görüntüyü ve her kenardan 8 piksel çıkarılmış aynı alanı puanladım.
 </td>
 </tr>
 </table>
