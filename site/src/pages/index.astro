@@ -54,9 +54,14 @@ const metrics = [
             <div><dt>Hasarı sınıflandırdım</dt><dd>Bulduğu her binayı afet sonrası görüntüden kırpıp ResNet18’e verdim. Model dört hasar sınıfından birini seçti.</dd></div>
             <div><dt>Hataları saydım</dt><dd>Adayları etiketli binalarla eşleştirdim. Bazı binalar hiç bulunmadı, bazıları aynı adayda birleşti.</dd></div>
           </dl>
-          <p class="method-caption">Hava fotoğrafına örnek bina sınırları çizdim. Sürgüyü kaydırarak çizgileri görebilirsin.</p>
+          <p class="method-caption">Demoda aynı fotoğrafı hem afet öncesi hem afet sonrası görüntü olarak kullandım. Sürgüyle fotoğrafı ve modelin ürettiği hasar maskesini karşılaştırabilirsin.</p>
         </div>
-        <SceneCompare image={href('media/narrowsburg-detail.webp')} compactImage={href('media/narrowsburg-detail-724.webp')} client:visible />
+        <SceneCompare
+          image={href('media/narrowsburg-detail.webp')}
+          compactImage={href('media/narrowsburg-detail-724.webp')}
+          modelImage={href('media/gunluk/11-demo-maskesi.webp')}
+          client:visible
+        />
       </div>
     </div>
   </section>
