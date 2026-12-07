@@ -23,6 +23,62 @@ export type Entry = {
 
 export const journal: Entry[] = [
   {
+    number: 11,
+    slug: 'projeyi-bitirirken',
+    title: 'Projeyi kapatırken ölçümlere tekrar baktım',
+    intro: 'İki uydu görüntüsünden bina adayı çıkaran bir sistem kurdum. Projeyi kapatırken, inceleme eşiğinin hangi hataları azalttığına ve hangilerine ulaşamadığına tekrar baktım.',
+    sections: [
+      {
+        title: 'İlk başta neyi merak ettim?',
+        paragraphs: [
+          'Afet öncesi görüntüde binaları bulup afet sonrası görüntüde her birinin görünür hasarını sınıflandırmak istedim. Bir adayın güven puanı düşükse onu incelemeye ayırdım. Sonra bir veri bölümünde seçtiğim bu eşiği, modelin eğitimde hiç görmediği bir afette de denedim.',
+          'Bir modelin bulduğu bina sınırı yanlışsa hasar sınıflandırıcısı da yanlış bölgeye bakabiliyor. Bunun etkisini görmek için deneyleri iki şekilde koştum. Birinde gerçek bina sınırlarını verdim, diğerinde modelin bulduğu adayları kullandım.',
+        ],
+      },
+      {
+        title: 'Eşik hataları ne kadar azalttı?',
+        paragraphs: [
+          'Modelin bulduğu adaylarda Hurricane Matthew’da eşik uygulanmadan önce hata oranı %88,3, eşiği karşılayanlarda %87,4 çıktı. Hurricane Michael’da bu oranlar %69,1 ve %64,8 oldu. Bu eşikle iki olayda da adayların yaklaşık beşte dördünü incelemeye ayırmadan kabul ettim.',
+          'Burada eşleşmeyen adayı hata saydım. Hasar etiketi olmayan bir binayla eşleşen adayın sınıfını puanlamadım. İki olayın sınıf dağılımları farklı olduğu için aralarındaki farkı tek başına olayın eğitimde görülüp görülmediğine bağlayamıyorum.',
+        ],
+        figure: {
+          file: '11-esik-sonucu.png',
+          alt: 'Model adaylarında tüm adaylar ve eşik üstü hata oranları Matthew’da yüzde 88,3 ve 87,4, Michael’da yüzde 69,1 ve 64,8. Eşikte kapsama yüzde 77,9 ve 81,1.',
+          caption: 'Hata oranını iki kez hesapladım. Önce puanlayabildiğim tüm adaylarda, sonra bu adaylardan eşiği karşılayanlarda.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Hangi hatalar tablonun dışında kaldı?',
+        paragraphs: [
+          'Model bir binayı kaçırınca o bina aday tablosuna hiç gelmiyor. Eşik yalnızca üretilen adayları incelemeye ayırabiliyor. Bu yüzden kaçırılan ve tek adayda birleşen binaları ayrı saydım. Yüksek güvenle yanlış sınıf verilen örnekleri de hata galerisinde topladım.',
+          'Bu çalışmada öğrendiğim şey, modelin kaç tahminini kabul ettiğimi ve kabul ettiklerimin kaçında yanıldığını birlikte okumak oldu. Sonuçları uydu görüntüsünde görünür hasar üzerine bir araştırma olarak kullanıyorum.',
+        ],
+        links: [
+          { label: 'İki kasırgadaki eşik deneyi', url: 'https://vartmor.github.io/aeris-vision/gunluk/guven-esigi/' },
+          { label: 'Bina hata sayımları', url: 'https://github.com/Vartmor/aeris-vision/blob/v0.1.0/docs/g4.md' },
+        ],
+      },
+      {
+        title: 'İlk sürümü nerede bıraktım?',
+        paragraphs: [
+          'Aeris Vision’ı v0.1.0 olarak yayımladım. Videoda görüntüleri yükleme, maskeleri açma ve bir adayın tahminini inceleme adımlarını gösterdim. Yerelde çalıştırmak için gereken ağırlıkları ve kalibrasyon dosyasını nasıl hazırladığımı kurulum rehberine yazdım.',
+        ],
+        figure: {
+          file: '11-demo-maskesi.webp',
+          alt: 'Narrowsburg hava fotoğrafı üzerinde modelin renkli bina maskeleri ve incelemeye ayırdığı adayların beyaz kutuları.',
+          caption: 'Demo için aynı Narrowsburg hava fotoğrafını iki girişe yükledim. Renkler model tahminlerini gösteriyor. Fotoğraf USDA NAIP kaynaklı.',
+          size: { width: 1448, height: 1086 },
+        },
+        links: [
+          { label: '100 saniyelik demo videosu', url: 'https://github.com/Vartmor/aeris-vision/releases/download/v0.1.0/aeris-vision-v0.1.0-demo.mp4' },
+          { label: 'v0.1.0 sürüm dosyaları', url: 'https://github.com/Vartmor/aeris-vision/releases/tag/v0.1.0' },
+          { label: 'Yerel demo ve kurulum', url: 'https://github.com/Vartmor/aeris-vision/blob/v0.1.0/docs/demo.md' },
+        ],
+      },
+    ],
+  },
+  {
     number: 10,
     slug: 'ilk-surum',
     title: 'İlk sürümü temiz ortamda çalıştırdım',
