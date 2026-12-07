@@ -76,6 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     damage_subset = train.add_mutually_exclusive_group()
     damage_subset.add_argument("--train-buildings", type=int, help="Hasar eğitimi için seçilecek bina sayısı.")
     damage_subset.add_argument("--max-crops-per-class", type=int, help="Hasar eğitimi için sınıf başına örnek üst sınırı.")
+    train.add_argument("--unweighted", action="store_true", help="E2 hasar kontrolünde düz çapraz entropi kullan.")
     train.add_argument("--thresholds", type=float, nargs="+", default=[0.5],
                        help="Validation üzerinde karşılaştırılacak bina olasılık eşikleri.")
     train.add_argument("--validation-masks", action="store_true", help="Seçilen modelin validation maskelerini yaz.")
@@ -126,6 +127,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     benchmark.add_argument("--device", choices=("both", "cpu", "cuda"), default="both")
     benchmark.add_argument("--output", type=Path, required=True)
     benchmark.set_defaults(handler=_benchmark)
+
+    onnx = commands.add_parser("compare-onnx", help="Dondurulmuş modelleri ONNX'e aktar ve CPU çıktısını karşılaştır.")
+    onnx.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
+    onnx.add_argument("--data-config", type=Path, default=Path("configs/data.yaml"))
+    onnx.add_argument("--freeze", type=Path, required=True)
+    onnx.add_argument("--output-dir", type=Path, required=True)
+    onnx.set_defaults(handler=_compare_onnx)
 
     robustness = commands.add_parser("evaluate-robustness", help="Bulanıklık, JPEG ve kaydırma duyarlılığını ölç.")
     robustness.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
@@ -342,6 +350,8 @@ def _train(args: argparse.Namespace) -> int:
     damage_options = args.train_buildings is not None or args.max_crops_per_class is not None
     if args.task == "localization" and damage_options:
         raise ConfigError("train-buildings ve max-crops-per-class hasar eğitimi içindir.")
+    if args.task == "localization" and args.unweighted:
+        raise ConfigError("unweighted seçeneği hasar eğitimi içindir.")
     if args.task == "damage" and localization_options:
         raise ConfigError("train-tiles, thresholds ve validation-masks lokalizasyon içindir.")
     if args.tiny and (localization_options or damage_options):
@@ -491,6 +501,23 @@ def _benchmark(args: argparse.Namespace) -> int:
         print(f"Gecikme ölçümü hatası — {error}", file=sys.stderr)
         return 2
     print(f"Gecikme ölçümü kaydedildi — {args.output}")
+    return 0
+
+
+def _compare_onnx(args: argparse.Namespace) -> int:
+    try:
+        from aeris.runtime.onnx import compare_onnx
+
+        compare_onnx(args.config, args.data_config, args.freeze, args.output_dir)
+    except ModuleNotFoundError as error:
+        if error.name not in {"torch", "torchvision", "onnx", "onnxruntime", "onnxscript"}:
+            raise
+        print("ONNX deneyi için CPU PyTorch ve onnx bağımlılık grubu gerekli — docs/onnx.md", file=sys.stderr)
+        return 2
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"ONNX deneyi hatası — {error}", file=sys.stderr)
+        return 2
+    print(f"ONNX sonuçları — {args.output_dir}")
     return 0
 
 

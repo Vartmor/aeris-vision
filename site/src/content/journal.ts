@@ -23,6 +23,60 @@ export type Entry = {
 
 export const journal: Entry[] = [
   {
+    number: 10,
+    slug: 'ilk-surum',
+    title: 'İlk sürümü temiz ortamda çalıştırdım',
+    intro: 'Aeris Vision’ın ilk Python paketini kurdum, komut satırıyla demoyu karşılaştırdım ve CPU’da iki çıkarım motoru denedim.',
+    sections: [
+      {
+        title: 'Paketi proje klasörünün dışında denedim',
+        paragraphs: [
+          'Python 3.13 ile yeni bir ortam oluşturdum. Hazırladığım wheel’i bu ortama kurdum ve projeyi ayrı bir çalışma klasöründen açtım. Çıkarım için iki RGB görüntü, yerel ağırlıklar ve daha önce sabitlediğim kalibrasyon dosyası yeterli oldu.',
+          'Aynı çiftte komut satırı ve demo 97 aday üretti, 12 adayı incelemeye ayırdı. Tarayıcıdan indirdiğim tahmin dosyası ve iki maske komut satırı çıktısıyla eşleşti.',
+        ],
+      },
+      {
+        title: 'ONNX ile aynı çıktıyı alabildim mi?',
+        paragraphs: [
+          'İki ağı ONNX’e aktardım. Önceki hız ölçümünde kullandığım dört görüntü çiftini aynı CPU’da tekrar çalıştırdım. İki motorun bina ve hasar maskelerinde piksel farkı çıkmadı. 152 bina adayının sınıfı ve inceleme kararı eşleşti.',
+          'Motor başına 200 ölçümde ortanca süre PyTorch’ta 1.032,7 ms, ONNX Runtime’da 621,0 ms oldu. Ön işleme, iki ağ ve sonuçları hazırlama süreye dâhil. Bu sayıların kapsamı dört doğrulama çifti ve kullandığım dizüstüyle sınırlı.',
+        ],
+        figure: {
+          file: '10-onnx-gecikmesi.png',
+          alt: 'PyTorch CPU p50 1.032,7 ve p95 2.554,0 ms. ONNX Runtime CPU p50 621,0 ve p95 1.585,9 ms.',
+          caption: 'Aynı dört görüntü çifti, iki motorda dörder CPU iş parçacığı ve motor başına 200 ölçüm.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Hasar sınıflarına ağırlık vermeyi tekrar denedim',
+        paragraphs: [
+          'Aynı ResNet18’de düz ve ağırlıklı çapraz entropiyi iki başlangıç tohumunda karşılaştırdım. Her tohumda iki koşu aynı eğitim kırpımlarını kullandı. Dördünü de Hurricane Florence’ın aynı 5.508 bina kırpımında ölçtüm.',
+          'Düz çapraz entropiyle doğrulama harmonik F1’i ilk tekrarda 0,0769’dan 0,0824’e, ikincisinde 0,0934’ten 0,1138’e çıktı. Ağır hasar F1’i iki tekrarda da yükseldi, yıkılmış bina F1’i düştü. Bu kıyas checkpoint seçtiğim tek doğrulama sahnesine ait.',
+        ],
+        figure: {
+          file: '10-ce-f1.png',
+          alt: 'İki eğitim tohumunda ağırlıklı ve düz çapraz entropi için doğrulama harmonik F1 değerleri.',
+          caption: 'Her tohumda beş eğitim turundan seçilen checkpoint’lerin harmonik F1 kıyası.',
+          size: { width: 1224, height: 720 },
+        },
+      },
+      {
+        title: 'Sürüm dosyalarını nasıl hazırladım?',
+        paragraphs: [
+          'GitHub sürümüne Python paketini, kaynak arşivini ve kısa demo videosunu ekledim. Videoda arayüzü göstermek için Narrowsburg’dan aynı USDA NAIP görüntüsünü iki girişe verdim. Kasırga sonuçları bölümünde xBD deneylerinin toplu ölçümlerini gösterdim.',
+          'Modelin kaçırdığı bina aday tablosunda görünmüyor. Güven eşiği yüksek hata oranlarını ortadan kaldırmadı. Görüntülerde seçilebilen hasarı araştırmak, bu projenin kullanım sınırı.',
+        ],
+        links: [
+          { label: 'v0.1.0 ve sürüm dosyaları', url: 'https://github.com/Vartmor/aeris-vision/releases/tag/v0.1.0' },
+          { label: 'Kısa demo videosu', url: 'https://github.com/Vartmor/aeris-vision/releases/download/v0.1.0/aeris-vision-v0.1.0-demo.mp4' },
+          { label: 'ONNX deney kaydı', url: 'https://github.com/Vartmor/aeris-vision/blob/v0.1.0/docs/onnx.md' },
+          { label: 'Kayıp fonksiyonu kıyası', url: 'https://github.com/Vartmor/aeris-vision/blob/v0.1.0/docs/e2.md' },
+        ],
+      },
+    ],
+  },
+  {
     number: 9,
     slug: 'yerel-demo',
     title: 'Hasar tahminlerini yerel demoda açtım',

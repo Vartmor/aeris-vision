@@ -41,3 +41,5 @@ Hasar F1 dört sınıfın xView2 uyumlu harmonik piksel skorudur. Kabul edilen a
 - Kalibrasyon bir sel sahnesine, testler iki kasırgaya dayanıyor. Sınıf dağılımları farklı. ID’de iki, OOD’da bir bağımsız grup bulunduğundan sahne düzeyinde güven aralığı raporlanmadı.
 - Görüntü bulanıklığı, hizalama, görüş açısı ve çözünürlük sonuçları etkileyebilir. Bina dışındaki hasar, görüntüden görünmeyen hasar ve yapısal güvenlik bu etiketlerin kapsamı dışında.
 - Süreler tek dizüstünde ölçüldü. E1’de farklı girişlerle yapılan Siamese deneyi tek doğrulama sahnesinde keşif amaçlıydı. [Performans ve duyarlılık](performans-ve-duyarlilik.md) · [E1 sonuçları](siamese-e1.md)
+
+[Sınırlamaların özeti](limitations.md) · [Değerlendirme protokolü](evaluation-protocol.md)

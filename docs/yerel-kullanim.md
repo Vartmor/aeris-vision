@@ -102,6 +102,8 @@ Aynı piksel ızgarasına hizalanmış, eşit boyutta RGB görüntüler kullan. 
 
 `aeris benchmark` G4 modelinin gecikmesini ve GPU bellek kullanımını ölçer. `aeris evaluate-robustness` doğrulama görüntülerinde bulanıklık, JPEG sıkıştırması ve hizalama duyarlılığını ölçer. `aeris compare-temporal` aynı Siamese modelini iki girdi koşuluyla eğitir ve doğrulama sonuçlarını kaydeder. [Performans ve duyarlılık raporu](performans-ve-duyarlilik.md) · [E1 raporu](siamese-e1.md)
 
+`aeris train --task damage --unweighted`, sınıf ağırlığını kaldıran E2 kontrol koşusunu çalıştırır. `aeris compare-onnx`, G4 ağırlıklarını ONNX’e aktarır ve CPU’da aynı doğrulama çiftlerinde çıktı ile gecikmeyi karşılaştırır. [E2 karşılaştırması](e2.md) · [ONNX karşılaştırması](onnx.md)
+
 ## Yerel demo
 
 `aeris demo` ile hizalı iki RGB görüntü yükle, maske ve adayları incele, tahmin JSON’u, CSV ve PNG maskelerini bir ZIP dosyasında indir. Demo dondurulmuş eşik ve ağırlıklarla yerel çalışır. [Kurulum ve demo adımları](demo.md) · [Model kartı](model-card.md) · [Veri kartı](data-card.md)

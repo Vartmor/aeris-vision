@@ -781,8 +781,8 @@ Nihai test tablosu, risk–coverage grafiği ve hata örnekleri README ve değer
 | 7–8 Aralık | Zaman kalırsa validation’da Siamese `post/post` ve `pre/post` kıyası. | [E1 · İki başlangıç tohumuyla kıyas](siamese-e1.md) |
 | 9 Aralık | Dondurulmuş post-only model, aday eşiği, maske ve inceleme işaretiyle sade yerel demo. | [Çalışan demo ve kurulum](demo.md) |
 | 10 Aralık | Model/data card, sınırlamalar, README başında sonuç tablosu ve eşik grafiği. Kaynak bağlantılarını ve kurulum adımlarını kontrol etme. | [G5 doğrulama kaydı](g5.md) |
-| 11 Aralık | Yayın öncesi tampon, işler tamamlandıysa isteğe bağlı ONNX eşdeğerlik denemesi. | Yayın güvence zamanı |
-| 12 Aralık | Temiz kurulum ve CLI/demonun uçtan uca doğrulaması, sonuç yazımı ve sürüm yayını. | M1 ve kapsam kapanışı |
+| 11 Aralık | Yayın öncesi tampon, işler tamamlandıysa isteğe bağlı ONNX eşdeğerlik denemesi. | [ONNX eşdeğerlik ve gecikme deneyi](onnx.md) |
+| 12 Aralık | Temiz kurulum ve CLI/demonun uçtan uca doğrulaması, sonuç yazımı ve sürüm yayını. | [M1 ve kapsam kapanışı](m1.md) |
 
 M0, validation sonuçlarıyla gösterilir. M1’in demo modeli ve eşikleri 4 Aralık nihai değerlendirmesinde kullanılan sürümdür. E1 ve E2 validation ile sınırlı, keşifsel ek deneylerdir.
 

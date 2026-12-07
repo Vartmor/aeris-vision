@@ -18,6 +18,31 @@ from aeris.infer.output import _building_record
 from aeris.train.common import git_commit, write_run_report
 
 
+def benchmark_inputs(evaluation) -> list[dict]:
+    rows = sorted(
+        (evaluation.records[key] for key in evaluation.split["partitions"]["validation"]),
+        key=lambda row: (row["building_count"]["post"], row["sample_id"]),
+    )
+    if len(rows) < 4:
+        raise ValueError("Benchmark needs at least four validation images")
+    return [rows[(len(rows) - 1) * point // 4] for point in (1, 2, 3, 4)]
+
+
+def open_benchmark_pairs(evaluation, rows: list[dict], stack: ExitStack) -> list[tuple[Image.Image, Image.Image]]:
+    pairs = []
+    for row in rows:
+        images = []
+        for phase in ("pre", "post"):
+            path = evaluation.raw / row[f"{phase}_image_path"]
+            if sha256(path) != row["sha256"][f"{phase}_image"]:
+                raise ValueError(f"Changed benchmark input: {path}")
+            image = stack.enter_context(Image.open(path, formats=["PNG"]))
+            image.load()
+            images.append(image)
+        pairs.append((images[0], images[1]))
+    return pairs
+
+
 def benchmark(config: Path, data_config: Path, freeze_path: Path, output: Path, devices: tuple[str, ...]) -> dict:
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
@@ -39,13 +64,7 @@ def benchmark(config: Path, data_config: Path, freeze_path: Path, output: Path, 
         frozen.check_model(evaluation.identity, pipeline.settings)
         if frozen.record["config_sha256"] != sha256(config):
             raise ValueError("Benchmark configuration differs from the G4 freeze")
-        rows = sorted(
-            (evaluation.records[key] for key in evaluation.split["partitions"]["validation"]),
-            key=lambda row: (row["building_count"]["post"], row["sample_id"]),
-        )
-        if len(rows) < 4:
-            raise ValueError("Benchmark needs at least four validation images")
-        chosen = [rows[(len(rows) - 1) * point // 4] for point in (1, 2, 3, 4)]
+        chosen = benchmark_inputs(evaluation)
         report["input"] = [
             {"sample_id": row["sample_id"], "size": [row["width"], row["height"]],
              "labeled_buildings": row["building_count"]["post"], "hashes": {
@@ -54,17 +73,7 @@ def benchmark(config: Path, data_config: Path, freeze_path: Path, output: Path, 
             for row in chosen
         ]
         with ExitStack() as stack:
-            images = []
-            for row in chosen:
-                pair = []
-                for phase in ("pre", "post"):
-                    path = evaluation.raw / row[f"{phase}_image_path"]
-                    if sha256(path) != row["sha256"][f"{phase}_image"]:
-                        raise ValueError(f"Changed benchmark input: {path}")
-                    image = stack.enter_context(Image.open(path, formats=["PNG"]))
-                    image.load()
-                    pair.append(image)
-                images.append(tuple(pair))
+            images = open_benchmark_pairs(evaluation, chosen, stack)
             cuda = pipeline.device.type == "cuda"
             timings, candidates = [], []
             print(f"{device}: {warmup} warmups and {repeats} measured predictions", flush=True)

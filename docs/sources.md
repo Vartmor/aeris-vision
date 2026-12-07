@@ -1,0 +1,9 @@
+# Kaynaklar ve kullanım koşulları
+
+- **xBD verisi.** Gupta ve arkadaşlarının veri çalışması ve DIU xView2 portalı. Kullanılan arşiv Challenge training set. Veri lisansı CC BY-NC-SA 4.0. [Makaleye erişim](https://openaccess.thecvf.com/content_CVPRW_2019/papers/cv4gc/Gupta_Creating_xBD_A_Dataset_for_Assessing_Building_Damage_from_Satellite_CVPRW_2019_paper.pdf) · [İndirme](https://xview2.org/dataset) · [Koşullar](https://xview2.org/terms) · [Lisans](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- **xView2 uyumlu puanlama.** Python uygulamasının çıktı biçimi ve skorları resmî puanlayıcıya karşı doğrulandı. [DIUx-xView puanlayıcı](https://github.com/DIUx-xView/xView2_scoring/blob/ea0793da6f66a71236f2c4a34536d51beff483ab/xview2_metrics.py) · [G0 doğrulaması](g0.md)
+- **Model bileşenleri.** Lokalizasyon ve hasar eğitiminde TorchVision ResNet18 ve ImageNet başlangıç ağırlıkları kullanıldı. Kurulum PyTorch ve TorchVision’ı ayrı bağımlılıklar olarak edinir. [TorchVision ResNet18](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) · [PyTorch kurulum tablosu](https://pytorch.org/get-started/previous-versions/)
+- **Kalibrasyon ve seçici sınıflandırma.** Tek sıcaklık katsayısı ve risk–kapsama yaklaşımı. [Guo ve arkadaşları](https://proceedings.mlr.press/v70/guo17a.html) · [Geifman ve El-Yaniv](https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html)
+- **Site ve tanıtım görselleri.** Narrowsburg çevresinin USDA NAIP ortofotoğrafı USGS The National Map üzerinden sağlandı. Yazı tipi lisansları `site/public/licenses/` altında. Veri kullanım koşullarına bağlı görüntüler ve eğitim ağırlıkları yerelde tutulur. [Görsel kaynakları ve lisansları](../site/README.md#görseller)
+
+Özgün kaynak kodu MIT koşullarıyla sunulur. Üçüncü taraf materyaller kendi koşullarına tabidir. [Lisans metni](../LICENSE)

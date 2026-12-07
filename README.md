@@ -5,7 +5,7 @@
 
 Afet sonrası bina hasarını uydu görüntülerinden incelemek için geliştirdiğim bir bilgisayarlı görü projesi. U-Net afet öncesi görüntüde bina adaylarını buluyor. ResNet18, adayların afet sonrası kırpımlarında dört hasar sınıfı için puan üretiyor.
 
-[Proje günlüğü](https://vartmor.github.io/aeris-vision/) · [Yerel demo](docs/demo.md) · [Model kartı](docs/model-card.md) · [Veri kartı](docs/data-card.md) · [Kurulum ve kullanım](docs/yerel-kullanim.md)
+[v0.1.0 sürümü](https://github.com/Vartmor/aeris-vision/releases/tag/v0.1.0) · [Proje günlüğü](https://vartmor.github.io/aeris-vision/) · [Yerel demo](docs/demo.md) · [Model kartı](docs/model-card.md) · [Veri kartı](docs/data-card.md) · [Kurulum ve kullanım](docs/yerel-kullanim.md)
 
 ## Güven eşiği deneyi
 
@@ -33,6 +33,18 @@ Sabit eşikler iki testte de yaklaşık %80 kapsama sağladı. Kabul edilen tahm
 <table>
 <tr>
 <td width="50%" valign="top">
+  <a href="site/public/media/gunluk/10-onnx-gecikmesi.png"><img src="site/public/media/gunluk/10-onnx-gecikmesi.png" alt="PyTorch CPU p50 1.032,7 ve p95 2.554,0 ms. ONNX Runtime CPU p50 621,0 ve p95 1.585,9 ms." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=10">10. İlk sürümü temiz ortamda çalıştırdım</a>
+  <br>Aynı dört görüntü çifti, iki motorda dörder CPU iş parçacığı ve motor başına 200 ölçüm.
+</td>
+<td width="50%" valign="top">
+  <a href="site/public/media/gunluk/10-ce-f1.png"><img src="site/public/media/gunluk/10-ce-f1.png" alt="İki eğitim tohumunda ağırlıklı ve düz çapraz entropi için doğrulama harmonik F1 değerleri." width="480"></a>
+  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=10">10. İlk sürümü temiz ortamda çalıştırdım</a>
+  <br>Her tohumda beş eğitim turundan seçilen checkpoint’lerin harmonik F1 kıyası.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
   <a href="site/public/media/gunluk/09-yerel-demo.png"><img src="site/public/media/gunluk/09-yerel-demo.png" alt="Yerel demo ekranında afet öncesi ve sonrası için iki dosya alanı, hizalama onayı ve inceleme düğmesi." width="480"></a>
   <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=9">9. Hasar tahminlerini yerel demoda açtım</a>
   <br>Görüntü yüklemeden önce yerel demo böyle görünüyor.
@@ -41,18 +53,6 @@ Sabit eşikler iki testte de yaklaşık %80 kapsama sağladı. Kabul edilen tahm
   <a href="site/public/media/gunluk/09-inceleme-sayimi.png"><img src="site/public/media/gunluk/09-inceleme-sayimi.png" alt="Tahmin edilen sınıflarda hasarsız 78 adayın 4’ü, hafif hasarlı 2 adayın 2’si, ağır hasarlı 4 adayın 3’ü ve yıkılmış 13 adayın 3’ü incelemeye ayrıldı." width="480"></a>
   <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=9">9. Hasar tahminlerini yerel demoda açtım</a>
   <br>Tek görüntü çiftinden çıkan 97 adayın tahmin edilen sınıfı ve inceleme durumu.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="site/public/media/gunluk/08-siamese-f1.png"><img src="site/public/media/gunluk/08-siamese-f1.png" alt="Harmonik F1, 2026 tohumunda post/post 0,07585 ve pre/post 0,07216. 2027 tohumunda post/post 0,09766 ve pre/post 0,09764." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=8">8. Afet öncesi görüntüyü de kullanarak eğittim</a>
-  <br>Her koşunun beş eğitim turu içindeki en yüksek doğrulama skoru.
-</td>
-<td width="50%" valign="top">
-  <a href="site/public/media/gunluk/08-agir-hasar-f1.png"><img src="site/public/media/gunluk/08-agir-hasar-f1.png" alt="Ağır hasar F1 değeri 2026’da post/post 0,2996 ve pre/post 0,2337. 2027’de post/post 0,2653 ve pre/post 0,1564." width="480"></a>
-  <br><a href="https://vartmor.github.io/aeris-vision/galeri/?yazi=8">8. Afet öncesi görüntüyü de kullanarak eğittim</a>
-  <br>1.245 ağır hasar etiketli bina içeren doğrulama sahnesindeki sınıf skoru.
 </td>
 </tr>
 </table>
@@ -70,6 +70,8 @@ uv run --locked pytest
 
 Veriyi hazırlama, modelleri eğitme ve kalibrasyon komutları yerel kullanım rehberinde. xBD verisini kendi hesabınla edinip `data/` altında tutabilirsin. [Yerel kullanım](docs/yerel-kullanim.md) · [xView2 veri koşulları](https://xview2.org/terms)
 
+[Mimari](docs/architecture.md) · [Değerlendirme protokolü](docs/evaluation-protocol.md) · [Sınırlamalar](docs/limitations.md) · [Sürüm doğrulaması](docs/m1.md)
+
 Site için Node.js 24 kullan.
 
 ```sh
@@ -79,3 +81,7 @@ npm run dev
 ```
 
 Yazılar ve görseller `site/src/content/journal.ts` üzerinden güncellenir. Site galerisi aynı kayıttan üretilir. README önizlemelerini yenilemek için `site/` dizininde `npm run readme:gallery` çalıştır. [Site ve yayın ayarları](site/README.md)
+
+## Lisans ve kaynaklar
+
+Projeye ait özgün kaynak kodu MIT lisansıyla yayımlanır. xBD verisi ve görüntüleri, model ağırlıkları, üçüncü taraf içerik ve marka görselleri kendi kullanım koşullarına tabidir. [MIT lisansı](LICENSE) · [Veri ve üçüncü taraf kaynakları](docs/sources.md)

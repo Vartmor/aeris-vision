@@ -142,7 +142,9 @@ def train_damage(args: Namespace) -> None:
     counts = _class_counts(train)
     if not all(counts.values()):
         raise ValueError("Selected training crop set needs support for all four classes")
-    weighted = {name: min(4.0, math.sqrt(max(counts.values()) / count)) for name, count in counts.items()}
+    class_weights = {name: min(4.0, math.sqrt(max(counts.values()) / count)) for name, count in counts.items()}
+    if args.unweighted:
+        class_weights = dict.fromkeys(counts, 1.0)
     partition = "train" if args.tiny else "validation"
     validation, val_skipped = (train, Counter()) if args.tiny else read_damage_crops(
         root, [records[key] for key in plan["partitions"]["validation"]], **policy,
@@ -173,7 +175,7 @@ def train_damage(args: Namespace) -> None:
     train_loader = training_loader(DamageCrops(train, size, train_cache), batch, args.workers, cuda, args.seed)
     val_loader = training_loader(DamageCrops(validation, size, val_cache), batch, args.workers, cuda, None)
     model = build_damage_model(pretrained=model_config.get("encoder_weights") == "imagenet").to(device)
-    weights = torch.tensor(list(weighted.values()), dtype=torch.float32, device=device)
+    weights = torch.tensor(list(class_weights.values()), dtype=torch.float32, device=device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=training["learning_rate"])
     scaler = torch.amp.GradScaler("cuda", enabled=amp, init_scale=1024.0)
     args.run_dir.mkdir(parents=True, exist_ok=False)
@@ -184,7 +186,8 @@ def train_damage(args: Namespace) -> None:
         "device": torch.cuda.get_device_name() if cuda else "cpu", "amp": amp, "seed": args.seed, "workers": args.workers,
         "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest(), "model": model_config, "training": training,
         "manifest_sha256": plan["manifest_sha256"], "split_sha256": plan["split_sha256"],
-        "classes": list(DAMAGE_CLASS_NAMES.values()), "class_counts": counts, "class_weights": weighted,
+        "classes": list(DAMAGE_CLASS_NAMES.values()), "class_counts": counts, "class_weights": class_weights,
+        "loss": "cross_entropy" if args.unweighted else training["loss"],
         "subset": {"train_buildings": args.train_buildings, "max_crops_per_class": args.max_crops_per_class,
                    "tiny": args.tiny},
         "eligible_train_counts": eligible_counts, "train_crops": len(train), "train_tiles": len({c.sample_id for c in train}),
